@@ -78,7 +78,6 @@ For the separate task of generating a single exact sample, Arman,
 Gao and Wormald \cite[Theorem 1]{agw} give an expected linear time
 algorithm when $5D^4<N$.
 
-
 \section{Main results}
 \begin{theorem}\label{main}
 Fix $D$. Uniformly over the margins above as $N\to\infty$, the lazy
@@ -90,7 +89,6 @@ chain satisfies
 For every fixed $0<\epsilon<1$ and every initial table,
 $t_x(\epsilon)\ge (4R/N)(\log N-O_{D,\epsilon}(1))$.
 \end{theorem}
-
 
 The first estimate measures how long a single table can retain
 information about its starting configuration. The relaxation time
@@ -212,8 +210,29 @@ alternative yields the additive cost $O_D(L\log(1/\epsilon))$
 after the initial approach to equilibrium. See Section~\ref{resproof}.
 
 \clearpage
+\large
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\raggedbottom
 \section*{Part II. Proofs}
 \section{Proposal rates and repeated entries}\label{setup}
+\subsection{From proposed rectangles to legal exchanges}
+Write $x\sim y$ if the two tables differ by one legal unit
+exchange, and let $d(x)$ count the neighbours of $x$. The entries
+of our transition matrix are
+\[
+ K_F(x,y)=
+ \begin{cases}
+  1/F & x\sim y,\\
+  1-d(x)/F & x=y,\\
+  0 & \text{otherwise}.
+ \end{cases}
+\]
+The four changed cells recover the rectangle and the two negative
+differences recover the sign. This establishes the formula for $4R$
+and $2R$, including the self-loops caused by rejected proposals.
+For the pair rule one must also account for the number of ways of
+selecting the same two cells.
 \paragraph{The three chains.}
 For sufficiently large $N$, $p\le1$ since $R=\Theta_D(N^4)$.
 Each exchange is determined by its unordered pair of decreasing
@@ -225,7 +244,13 @@ column slots gives the table of counts. Every table arises, and
 swapping two images either preserves the table or makes a legal move.
 Transpositions connect the bijections. In particular $|\Omega|\le N!$.
 
-
+\paragraph{Counting slot pairs.}
+For example, if the two cells to be decreased have values 2 and 3,
+there are six ways of selecting one unit from each, with two orders
+per selection. The acceptance coin has success probability $1/12$.
+The proposal probability $12/N^2$ thus reduces to $1/N^2$.
+The reverse proposal uses the two new counts and has the same
+accepted probability, even when its raw probability differs.
 \paragraph{Pair implementation.} For an exchange decreasing cells of sizes $a,b$, exactly
 $2ab$ ordered slot pairs give the proposal. Its probability
 after acceptance is $1/N^2$. Scanning the two rows suffices to find
@@ -233,10 +258,33 @@ $a,b$. With a row index per slot, sparse initialization uses $O_D(N)$
 time and space and each attempt costs $O_D(1)$ expected operations
 on logarithmic-size words with uniform random words.
 
+\paragraph{Time scales.}
+For any test function $h$,
+\[
+ (K_F-\id)h(x)=\frac1F\sum_{y\sim x}(h(y)-h(x)).
+\]
+This identity explains why $p=N^2/F$ is independent of the current
+table. The actual probability $d(x)/F$ of leaving the table can vary.
+We will use $N/p=L$ when converting estimates for $Q$ to estimates
+for $K_F$.
 
-
-\subsection*{Proof of Lemma~\ref{tail}}
-\begin{proof}
+\clearpage
+\subsection{Equilibrium tails for repeated entries}
+\begin{proof}[Proof of Lemma~\ref{tail}]
+Let $s(x)$ be the number of positive cells and $m(x)$ the number
+with value at least two. Because each positive cell contributes
+at most $D$ units and each repeated cell contributes at most $D$
+units of excess,
+\[
+ s(x)\ge N/D,\qquad T(x)=\sum_{ij}(x_{ij}-1)_+,\qquad m(x)\ge T(x)/D .
+\]
+For two distinct positive cells in different rows and columns,
+write $a,b$ for their values and $a',b'$ for the cross values.
+Counting cells lost and gained gives
+\[
+ \Delta T=\one_{\{a=1\}}+\one_{\{b=1\}}
+           -\one_{\{a'=0\}}-\one_{\{b'=0\}} .
+\]
 Call a pair of positive cells exceptional if they share a row or
 column or if either cross cell is positive. For a given first cell,
 the second lies in a row incident to its column or a column incident
@@ -249,14 +297,35 @@ Dividing by two for possible double counting gives, under $Q$,
  \Pr_x(\Delta T<0)\ge c_0T/N,\qquad
  \Pr_x(\Delta T>0)\le C/N,\qquad |\Delta T|\le2.
 \]
+For example, the downward probability is at least
+$m(x)(N/D-2D^2)/(2N^2)$, which is at least $T/(4D^2N)$
+for $N\ge4D^3$. These inequalities concern the auxiliary chain
+$Q$, which has the same stationary law as $K$.
 Let $a_j=\pi(T=j)$, zero for negative $j$. In stationarity the flow
 out of $\{T\ge j\}$ from level $j$ alone is at least $c_0ja_j/N$.
 The inflow is at most $C(a_{j-1}+a_{j-2})/N$. Thus
 $G(z)=\sum_j a_jz^j$ satisfies $G'(z)\le C(1+z)G(z)$ for $z\ge1$.
-Integrate from $G(1)=1$.
+More explicitly, for $j\ge1$ the flow inequality reads
+$j a_j\le C(a_{j-1}+a_{j-2})$. Multiplying by $z^{j-1}$ and
+summing produces $CG(z)$ from the first term and $CzG(z)$
+from the second. Since $G$ is a finite polynomial with $G(1)=1$,
+\[
+ \log G(z)\le C\int_1^z(1+y)\,dy=C(z-1)+C(z^2-1)/2 .\qedhere
+\]
+
 \end{proof}
 
+\clearpage
 \section{Proof of Lemma~\ref{perm}}\label{permproof}
+\subsection{Entropy under conditioning}
+We first record why the two averaging operations in this proof
+give inequalities in opposite directions. For $a>0$ set
+$\psi_a(y)=y\log(y/a)-y+a$ on $y\ge0$. Its minimum is zero at
+$y=a$. Writing $\bar g=vg$, direct expansion gives
+\[
+ v\psi_a(g)=\Ent_v g+\psi_a(\bar g).
+\]
+If $\bar g=0$, the final term tends to zero as $a$ decreases to zero.
 For a probability law $v$,
 \[
  \Ent_v g=\inf_{a>0}v[g\log(g/a)-g+a].
@@ -265,38 +334,95 @@ Thus entropy is concave in the law, and $v\le Cw$ pointwise implies
 $\Ent_v g\le C\Ent_w g$ since the integrand is nonnegative.
 It is convex in the function by the log-sum inequality.
 
+For clarity, if $g=\sum_j p_jg_j$ is a convex combination, the
+log-sum inequality applied at a point $x$ reads
+\[
+ g(x)\log\frac{g(x)}{vg}
+ \le\sum_j p_j g_j(x)\log\frac{g_j(x)}{vg_j}.
+\]
+Integration proves convexity. Terms of zero mass are omitted.
+For a mixture of laws $v=\sum_jp_jv_j$, the infimum above instead
+gives $\Ent_v g\ge\sum_jp_j\Ent_{v_j}g$.
 Reveal the images of a uniform bijection in an independent uniform
 order. For a fixed order, let $g_i$ be the conditional mean of $g$
 after $i$ revelations. Telescope the expectations of $g_i\log g_i$
 from $i=0$ to $N$. Each increment is the expected entropy of the
 next conditional mean over the possible next images.
 
+Specifically, let $\mathcal F_i$ be the information after $i$
+images and put $\phi(y)=y\log y$. The identities
+$g_i=\E[g\mid\mathcal F_i]$ and
+$\E[g_i\mid\mathcal F_{i-1}]=g_{i-1}$ give
+\[
+ \Ent_u g=\sum_{i=1}^N\E\left[
+  \E[\phi(g_i)\mid\mathcal F_{i-1}]-\phi(g_{i-1})\right].
+\]
+The bracket is an entropy on the set of remaining images.
+Bounding it by an average over swaps is the only point where
+the structure of the permutation space enters.
+
+\clearpage
+\subsection{A coupling of the conditional completions}
 Given the past, suppose $\ell$ positions remain and position $i$
 is next. Draw a uniform completion $\sigma$. To force image $b$
 at $i$, swap its image with that at $\sigma^{-1}(b)$. Each forced
 completion has exactly $\ell$ preimages, so averaging the resulting
 value of $g$ over completions gives the conditional mean for $b$.
+Indeed, given a forced completion, exchange its image at $i$ with
+that at any remaining position, including $i$. These are exactly
+the possible original completions. If $\mathcal B$ is the remaining
+image set, let $\sigma_b$ denote the forced completion and put
+$h_\sigma(b)=g(\sigma_b)$. The bracket on the preceding page is
+\[
+ \Ent_{\mathrm{Unif}(\mathcal B)}(\E_\sigma h_\sigma)
+ \le \E_\sigma\Ent_{\mathrm{Unif}(\mathcal B)} h_\sigma .
+\]
 Convexity in the function bounds the increment by the average,
 over completions, of the entropy over uniform $b$. For fixed
 $\sigma$ this chooses the exchange partner uniformly among the
 $\ell$ remaining positions, including $i$.
 
-After averaging the past, the completion is uniform independently
-of the order. For fixed $\sigma$, concavity in the law lets us
+To check the averaging over orders, fix one order first. The
+revealed prefix followed by a uniform completion has probability
+$1/N!$ for each bijection. This law is the same for every order,
+so conditioning on the completed $\sigma$ leaves the order uniform.
+For fixed $\sigma$, concavity in the law lets us
 average the order inside the entropy for an upper bound. The resulting
 law holds with probability $1/\ell$ and gives each transposition
 probability $(1-1/\ell)/\binom N2\le2/N^2$. It is dominated by
 $2S_\sigma$, including at the centre. The last revelation contributes
-zero. Summing proves the entropy bound. Applying it to $1+th$
-and comparing second derivatives at zero gives the variance bound
-because $\Var_{S_\sigma}h\le S_\sigma[(h-h(\sigma))^2]$.
+zero. Summing proves the entropy bound.
 
+For the last step in detail, the coefficient of $t^2$ in
+$\Ent_v(1+th)$ is $\Var_v(h)/2$. Thus
+\[
+ \Var_u h\le2(N-1)\E_u\Var_{S_\sigma}h
+ \le2(N-1)\sum_{\sigma,\tau}u(\sigma)S(\sigma,\tau)
+                  (h(\tau)-h(\sigma))^2 .
+\]
+The sum is twice $\langle h,(\id-S)h\rangle_u$ by stationarity.
+\hfill$\square$
+\clearpage
 \section{Proof of Lemma~\ref{transfer}}\label{transferproof}
+\subsection{Why the factorial weight appears}
+Write $X(\sigma)$ for the table of the bijection $\sigma$.
+For each row $i$, partition its labelled slots into groups of
+sizes $x_{i1},\ldots,x_{iJ}$ according to their destination columns.
+For each column $j$, match its $c_j$ incoming slots to its labelled
+positions. Thus, writing $A_*=\prod_i r_i!\prod_j c_j!$,
+\[
+ |X^{-1}(x)|=
+ \prod_i\binom{r_i}{x_{i1},\ldots,x_{iJ}}\prod_j c_j!
+ = A_*/W(x).
+\]
+For instance a cell of size two divides the count by two, because
+interchanging the two units inside the cell does not change the
+assignment of destination columns.
 \paragraph{Counting representations.}
-Use the same symbols for functions of a table and their lifts to
-bijections. Distributing column labels in each row and ordering
-the slots in each column gives exactly
-$\prod_i r_i!\prod_j c_j!/W(x)$ representations of $x$.
+For a function of the table we use the same symbol for its lift to
+bijections. Summing the preceding count, weighted by $W$, gives
+$Z=uW=A_*|\Omega|/N!$.
+
 Consequently $\nu=Wu/Z$, $Z=uW$, projects to $\pi$, with
 \[
  1\le Z=1/\pi(W^{-1})\le\pi W\le C
@@ -306,6 +432,25 @@ $x$. The projection of $v$ gives an exchange decreasing cells of
 values $a,b$ probability $ab/N^2$. Because $a,b\le D$ and
 $Q(x,x)\ge1/2$, this projected law is bounded by $C Q(x,\cdot)$.
 
+For later use, the normalization identity follows by taking
+the expectation of $1/W$ under $\nu$. This gives
+$\pi(1/W)=u(1)/Z=1/Z$. Cauchy--Schwarz implies
+$\pi(W)\pi(1/W)\ge1$. Finally $j!\le D^{j-1}$ for
+$1\le j\le D$, which proves $W\le D^T$.
+
+The local comparison can also be read directly from the slot counts.
+Among the $N^2$ ordered pairs, $2ab$ induce the desired swap before
+the independent holding coin. Thus, for every nonnegative table
+function $h$,
+\[
+ S_\sigma(h\circ X)\le \max(D^2,2)\, Qh(X(\sigma)).
+\]
+This bound includes the holding atom, which matters when comparing
+entropies. The weight $W$ itself has no uniform pointwise upper
+bound as $N$ grows. We next use its ratios along single transitions.
+
+\clearpage
+\subsection{Separating the local entropy and the weight error}
 \paragraph{Local weight changes.}
 For $\pi f=1$, apply Lemma~\ref{perm} to $Wf/Z$. By homogeneity,
 with $w(\tau)=W(\tau)/W(\sigma)$ on the support of $v$,
@@ -313,11 +458,26 @@ with $w(\tau)=W(\tau)/W(\sigma)$ on the support of $v$,
  \Ent_\pi f+\pi(f\log W)-\log Z
  \le 2(N-1)\E_{\sigma\sim\nu}\Ent_v(wf).
 \]
+To verify the two sides, first note that $u(Wf/Z)=1$ and
+\[
+ u[(Wf/Z)\log(Wf/Z)]
+ =\pi(f\log f)+\pi(f\log W)-\log Z.
+\]
+At each centre $\sigma$, factor $W(\sigma)/Z$ out of the
+local entropy by homogeneity. This changes the outer law from
+$u$ to $\nu$, leaving the relative weight $w$ inside.
 For an exchange increasing cells of values $a',b'$, the ratio is
 $(a'+1)(b'+1)/(ab)$, so $D^{-2}\le w\le D^2$. Expanding yields
 \[
  \Ent_v(wf)=(vw)\Ent_{wv/(vw)}f+v[wf\log(w/(vw))].
 \]
+In fact if $m=v(wf)$, the first term on the right is
+$v[wf\log f]-m\log(m/(vw))$. Adding the second term gives
+$v[wf\log(wf)]-m\log m$, as required. If $m=0$ both sides
+vanish. For any nonnegative table function $h$ the estimate
+$v[wh]\le D^2 C Qh(x)$ applies in particular to $\psi_a(f)$.
+Taking the infimum over $a$ proves the desired comparison for
+the first term without a second normalization factor.
 The first term is at most $C\Ent_{Q(x,\cdot)}f$ by the law
 comparison in Section~\ref{permproof}. Put $A_\sigma=\{\tau:w(\tau)\ne1\}$.
 The Lipschitz bound for the logarithm on this interval bounds
@@ -325,11 +485,24 @@ the absolute value of the second term by
 \[
  C\big(v[wf\one_{A_\sigma}]+v(wf)v(A_\sigma)\big).
 \]
+Indeed, $|\log w|\le C\one_{A_\sigma}$, and
+$|vw-1|\le v|w-1|\le C v(A_\sigma)$ gives
+$|\log(vw)|\le C v(A_\sigma)$. The second estimate is needed
+even on transitions where $w=1$.
+
+\clearpage
+\subsection{Averaging at the correct endpoint}
 There are $O_D(N)$ exceptional pairs from Lemma~\ref{tail}, with at
 most $D^2$ slot pairs each. Outside these pairs the weight changes
 only if a slot in a repeated cell is touched. There are at most
 $2T$ such slots. Thus $v(A_\sigma)\le C(1+T(\sigma))/N$.
 
+In detail, a cell of size $j\ge2$ contains $j\le2(j-1)$
+slots. The probability that either uniform position hits one of
+these slots is at most $4T/N$. If neither is hit and both cross
+cells are empty, the move replaces two ones by two ones and
+$W$ is unchanged. A proposal that leaves the table fixed also
+leaves $W$ unchanged.
 It matters which endpoint carries $f$. Reverse the average using
 \[
  \nu(\sigma)S(\sigma,\tau)w(\tau)=\nu(\tau)S(\tau,\sigma).
@@ -339,6 +512,42 @@ $\sigma\in A_\tau$. For the second use
 $T(\sigma)\le T(\tau)+2$. Both averaged terms are therefore at most
 $C(1+\pi(fT))/N$.
 
+Here are the two sums explicitly. Put $a(\sigma)=S_\sigma(A_\sigma)$
+and write $w_{\sigma\tau}=W(\tau)/W(\sigma)$. The first sum is
+\begin{align*}
+ &\sum_{\sigma,\tau}\nu(\sigma)S(\sigma,\tau)w_{\sigma\tau}
+          f(\tau)\one_{\{\tau\in A_\sigma\}}\\
+ &\qquad=\sum_\tau\nu(\tau) f(\tau)a(\tau)
+ \le (C/N)\pi[f(1+T)] .
+\end{align*}
+For the second sum, reversal leaves the exceptional probability
+at the old centre. Thus
+\begin{align*}
+ &\sum_{\sigma,\tau}\nu(\sigma)S(\sigma,\tau)w_{\sigma\tau}
+                  f(\tau)a(\sigma)\\
+ &\qquad=\sum_\tau\nu(\tau) f(\tau)\sum_\sigma S(\tau,\sigma)a(\sigma)\\
+ &\qquad\le (C/N)\sum_\tau\nu(\tau)f(\tau)(3+T(\tau)).
+\end{align*}
+Multiplication by the factor $2(N-1)$ in Lemma~\ref{perm}
+therefore leaves an error of order $1+\pi(fT)$. These estimates
+hold even if the density is concentrated on a single table.
+
+\clearpage
+\subsection{An entropy recurrence with a uniform remainder}
+For any stationary transition matrix $Q$, expanding both terms
+of the local entropy gives
+\begin{align*}
+ \sum_x\pi(x)\Ent_{Q(x,\cdot)}f
+ &=\pi Q(f\log f)-\pi[(Qf)\log(Qf)]\\
+ &=\pi(f\log f)-\pi[(Qf)\log(Qf)] .
+\end{align*}
+The mass terms in the global difference cancel since $\pi Qf=\pi f$.
+Moreover $Kf=(1-p)f+pQf$ implies
+\[
+ \Ent_\pi(Kf)\le(1-p)\Ent_\pi f+p\Ent_\pi(Qf).
+\]
+Dropping $\pi(f\log W)\ge0$ and using the bound on $\log Z$
+now leaves only one term involving $T$.
 \paragraph{Absorbing the error.}
 Stationarity gives $\E_{x\sim\pi}\Ent_{Q(x,\cdot)}f
 =\Ent_\pi f-\Ent_\pi(Qf)$. By convexity the entropy drop for
@@ -353,7 +562,30 @@ Lemma~\ref{tail} bounds the last logarithm uniformly. Rearranging
 gives $\Ent_\pi(Kf)\le(1-1/(AL))\Ent_\pi f+M/(AL)$ for fixed
 $A,M$. Iteration and rescaling by the mass give \eqref{decay}.
 
+For clarity, before rescaling, put $H_j=\Ent_\pi(K^j f)$.
+The variational estimate for $\pi(fT)$ follows by integrating the
+logarithm of the density ratio $fG(e^{2C})/e^{2CT}$ against
+$f\pi$. Its coefficient $2C$ is fixed independently of $G(e^{2C})$.
+The resulting recursion has the explicit solution bound
+\[
+ H_s\le (1-\eta)^s H_0+
+           M\eta\sum_{i=0}^{s-1}(1-\eta)^i
+ \le e^{-\eta s}H_0+M,\qquad \eta=1/(AL).
+\]
+For $m=\pi f>0$ apply this to $f/m$ and multiply by $m$.
+The additive term becomes $Mm$. This dependence on the mass
+is essential when we remove common parts below.
+\hfill$\square$
+\clearpage
 \section{Proof of Lemma~\ref{res}}\label{resproof}
+\subsection{From a bounded density to a bounded entropy hypothesis}
+For a reversible chain $H$ with stationary law $\rho$, write
+\[
+ \mathcal E_H(h)=\frac12\sum_{x,y}\rho(x)H(x,y)(h(x)-h(y))^2
+ =\langle h,(\id-H)h\rangle_\rho.
+\]
+We use the slot comparison a second time, now on the squared
+differences of a bounded function.
 \paragraph{Bounded entropy implies overlap.}
 For $0\le h\le a$ and $k\ge1$, centre at $uh$ and split the
 $\nu$ integral at $W=k$. On the first part $\nu\le ku$,
@@ -366,6 +598,15 @@ Indeed, in the edge sum for $S$ we have $u\le C\nu$ and the
 projected transition law is bounded by $CQ(x,\cdot)$.
 Lemma~\ref{perm} and $\id-K=p(\id-Q)$ give the second inequality.
 
+More explicitly, taking $b=uh$ and writing the lift as $h$,
+\begin{align*}
+ \Var_\pi h&\le \nu[(h-b)^2\one_{\{W\le k\}}]
+                +\nu[(h-b)^2\one_{\{W>k\}}]\\
+ &\le k\,u[(h-b)^2]+a^2\pi(W>k).
+\end{align*}
+The first term is at most $4kN\mathcal E_S(h)$, and
+$\mathcal E_S(h)\le C\mathcal E_Q(h)=C\mathcal E_K(h)/p$.
+The second is at most $a^2\pi W/k$.
 Let $V_j=\Var_\pi(K^jh)$. Laziness gives spectrum in $[0,1]$,
 so $\id-K^2\succeq\id-K$ as quadratic forms. Applying the
 preceding estimate to $K^jh$ yields
@@ -373,6 +614,9 @@ preceding estimate to $K^jh$ yields
  V_j-V_{j+1}\ge (V_j-Ca^2/k)/(CkL),\qquad
  V_s\le a^2e^{-s/(CkL)}+Ca^2/k.
 \]
+The recurrence uses $V_j-V_{j+1}=\langle K^jh,(\id-K^2)K^jh\rangle_\pi$.
+The error is the equilibrium level of this scalar recurrence.
+It does not accumulate linearly in the number of steps.
 For a density $f$ with $\Ent_\pi f\le U$, take $h=f\wedge a$.
 Since $y\log y\ge-1/e$, the discarded mass is at most
 $(U+1/e)/\log a$. Choose first $a>1$ so this is at most $1/16$,
@@ -381,6 +625,20 @@ then $k$ and $s/L$ large enough that $V_s\le1/16$. Hence
  \tfrac12\pi|K^sf-1|\le\pi(f-h)+\tfrac12\sqrt{V_s}\le3/16.
 \]
 
+Here the comparison with the mean $\pi h$ costs at most
+$\sqrt{V_s}/2$ by Cauchy--Schwarz. The other two terms are half
+the discarded mass each, one from truncation and one from replacing
+$\pi h$ by one.
+
+\clearpage
+\subsection{A contraction that survives cancellation}
+Let $u_1=K^sf$, $u_2=K^sg$, and $h_*=\min(u_1,u_2)$.
+The new pair $f'=u_1-h_*$ and $g'=u_2-h_*$ satisfies
+\[
+ f'-g'=K^s(f-g),\qquad m'=m-\pi h_*=\tfrac12\pi|u_1-u_2|.
+\]
+Thus the iteration loses no information about the difference that
+we want to bound.
 \paragraph{Cancelling common mass.}
 Write $J_0=\Ent_\pi f+\Ent_\pi g$, using primes for the next pair.
 For $0\le h\le u_0$,
@@ -389,6 +647,13 @@ For $0\le h\le u_0$,
 \]
 Splitting decreases the integral of $y\log y$, and the change
 in the mass term is bounded by the binary entropy bound.
+Indeed if $m_*=\pi u_0>0$ and $\theta=\pi h/m_*$, the increase
+in the mass term is
+\[
+ m_*[-\theta\log\theta-(1-\theta)\log(1-\theta)]\le m_*\log2 .
+\]
+The integral inequality follows from $h\le u_0$ and
+$u_0-h\le u_0$ by bounding both logarithms by $\log u_0$.
 Apply this to $f'\le K^sf$ and $g'\le K^sg$. For $s\ge AL\log4$,
 \[
  m'\le m,\qquad J'_0\le J_0/4+Bm,\qquad B=2M+2\log2 .
@@ -399,10 +664,30 @@ If $m>0$ and $J_0\le Um$, apply that estimate to
 $f/m,g/m$. The triangle inequality gives $m'\le3m/8$, whence
 $\Phi'\le m/2+\delta J_0/4$. If $J_0>Um$, then $m<\delta J_0/2$,
 so $\Phi'\le(9/8)m+\delta J_0/4\le3\Phi/4$.
+To see the constants in the second case, subtract the desired
+upper bound from the estimate on $\Phi'$:
+\[
+ (9/8)m+\delta J_0/4-(3/4)(m+\delta J_0)
+ =3m/8-\delta J_0/2<0 .
+\]
+There is no dependence of $B$ on the final choice of $s$. The
+constants in the entropy recurrence determine $B$, then $B$ fixes
+$U$, and only then is the block length chosen.
 The zero mass case is immediate.
 
+\hfill$\square$
+\clearpage
 \section{Proof of Theorems~\ref{main} and~\ref{rates}}\label{finish}
 \subsection{Mixing and relaxation upper bounds}
+We first explain how the two time scales in the mixing bound
+arise. For a start at $x$ let $f_t(y)=K^t(x,y)/\pi(y)$. Detailed
+balance gives
+\[
+ f_{t+1}(y)=\sum_z \frac{\pi(z)K(z,y)}{\pi(y)}f_t(z)
+           =\sum_z K(y,z)f_t(z).
+\]
+In particular $f_0=\one_{\{x\}}/\pi(x)$ and
+$\Ent_\pi f_0=\log(1/\pi(x))$.
 By reversibility densities evolve by $K$. A point mass has entropy
 $\log|\Omega|\le\log N!$. By Lemma~\ref{transfer}, after
 $t_0=\lceil AL\log(N\log N)\rceil$ steps its density has entropy
@@ -413,24 +698,72 @@ Thus for every start,
 \[
  d_x(t_0+js)\le [1+\delta(M+1)](3/4)^j.
 \]
+Indeed the pair after $j$ applications has difference
+$f_{t_0+js}-1$. The common mass bounds half its absolute integral
+and is bounded in turn by $\Phi$. It suffices to take
+\[
+ j=\left\lceil
+ \frac{\log(1+\delta(M+1))+\log(1/\epsilon)}{\log(4/3)}
+ \right\rceil .
+\]
+The initial cost $t_0$ is paid only once. Each additional block
+takes $s=O_D(L)$ attempts. Hence
+\[
+ t_0+js\le C_D L(\log N+\log(1/\epsilon)).
+\]
 This gives the required mixing upper bound. For a second eigenfunction,
 take its positive and negative parts as the starting pair. They have
 equal mass by orthogonality to constants. Each part is multiplied
 by $\lambda_2^s$ in one block since $\lambda_2\ge0$. Homogeneity
 gives $\lambda_2^s\le3/4$, hence $t_{\rel}\le1+s/\log(4/3)$.
 
+For the relaxation bound in more detail, let $\phi$ be an
+eigenfunction of $\lambda_2$ with $\pi\phi=0$. Then
+\[
+ (K^s\phi)_+=\lambda_2^s\phi_+,\qquad
+ (K^s\phi)_-=\lambda_2^s\phi_- .
+\]
+The functional $\Phi(\phi_+,\phi_-)$ is strictly positive.
+Dividing the contraction by it gives the eigenvalue estimate.
+Finally $1/(1-e^{-a})\le1+1/a$ for $a>0$, applied to
+$a=\log(4/3)/s$, gives the asserted bound.
+
+\clearpage
 \subsection{The cost of high accuracy}
+The upper bound combines two mechanisms. To match it from below
+we first exhibit an observable that decays slowly, and then show
+that many initially occupied cells take time to disappear. The
+single observable already suffices for the relaxation time.
 Fix a cell $e$ and put $A_e=\{x:x_e>0\}$. Matching one specified
 pair of slots shows $\pi A_e>0$. Each table in $A_e$ allows at least
 $N/D-2D$ exchanges decreasing $e$, by pairing it with positive cells
 outside its row and column. From any resulting table the two cells
 to decrease in the reverse exchange can be chosen in at most $D^2$
 ways. Counting over all destinations gives $\pi A_e\le C/N$.
+This count is over all exchanges that decrease $e$, even if
+the resulting entry remains positive. If $e=(i,j)$ then the
+reverse move must decrease a positive cell in row $i$ and one in
+column $j$. Those choices determine the whole rectangle. Thus
+\[
+ |\Omega|\pi(A_e)(N/D-2D)\le |\Omega|D^2 .
+\]
+For large $N$ the event has probability strictly between zero and
+one, so its indicator has positive variance.
 At most $N$ partners can decrease $e$, so the exit probability is
 at most $q=N/F=1/L$. The Rayleigh quotient of $\one_{A_e}$ gives
 \[
  1-\lambda_2\le q/(1-C/N).
 \]
+In fact, for $h=\one_{A_e}$ the variational formula for the
+gap gives
+\[
+ 1-\lambda_2\le
+ \frac{\mathcal E_K(h)}{\Var_\pi h}
+ =\frac{\sum_{x\in A_e}\pi(x)K(x,A_e^c)}
+        {\pi(A_e)(1-\pi(A_e))}
+ \le\frac{q}{1-\pi(A_e)} .
+\]
+Reversibility cancels the factor $1/2$ in the edge formula.
 This proves the relaxation lower bound. Scale the second eigenfunction
 to have supremum norm one and start where the absolute maximum is
 attained. Its expectation gives $2\max_x d_x(t)\ge\lambda_2^t$, so
@@ -439,7 +772,19 @@ attained. Its expectation gives $2\max_x d_x(t)\ge\lambda_2^t$, so
  \frac{\log(1/(2\epsilon))}{-\log(1-q/(1-C/N))}.
 \]
 
+The denominator in the last bound is $q(1+O_D(1/N))$ since
+$q\le1/N$. The coefficient of $\log(1/(2\epsilon))$ is therefore
+at least $(1-O_D(1/N))L$. This estimate has no $\log N$ term.
+For that term we need simultaneous information on several cells.
+
+\clearpage
 \subsection{Survival of initial entries}
+Fix $1\le k\le D$ and let $A$ be the set of cells whose initial
+value is at least $k$. These cells can share rows or columns.
+At each attempt we enlarge the set of actual decreases by artificial
+marks. The marks make the marginal probability exactly the same
+at every time, while preserving the implication needed to detect
+the initial table.
 We prove \eqref{fine}. Mark each of the $m=m_k$ selected cells
 whenever it decreases. Given the past, let $a_e\le q$ be its
 probability of decreasing. If it does not decrease, add a mark with
@@ -448,12 +793,43 @@ Each count $M_e$ after $t$ attempts has law $\mathrm{Bin}(t,q)$.
 If $M_e<k$ then $e$ is still positive, since one exchange can remove
 only one unit.
 
+For clarity, let $\mathcal F_{j-1}$ contain the full history
+including auxiliary coins up to attempt $j-1$. If $I_{ej}$ denotes
+the mark indicator, then
+\[
+ \Pr(I_{ej}=1\mid\mathcal F_{j-1})
+ =a_e+(1-a_e)\frac{q-a_e}{1-a_e}=q.
+\]
+This holds even if the current cell is empty. Iterating conditional
+expectations proves independence across attempts for any single
+cell. For example its probability generating function is
+$\E z^{M_e}=(1-q+qz)^t$. Different cells need not be independent.
+Pathwise, $X_t(e)\ge x_e-M_e$ since increases only help.
 Two specified cells can decrease together by at most one directed
 exchange. The conditional probability of marking both is at most
 $B_0=1/F+3q^2$, since each extra coin has success probability at
 most $q$. Here $q=O(1/N)$ and $B_0/q=O(1/N)$. We need a relative
 estimate for the probability of two low counts.
 
+To verify this, write $d$ for the conditional probability of a
+simultaneous decrease at $e,f$ and $r_i=(q-a_i)/(1-a_i)$ for
+$i=e,f$. If the two cells share a row or column, $d=0$.
+Otherwise only their common rectangle with one specified sign can
+decrease both. The simultaneous mark probability is
+\[
+ d+(a_e-d)r_f+(a_f-d)r_e+
+          (1-a_e-a_f+d)r_er_f
+ \le 1/F+3q^2 .
+\]
+We used $0\le r_i\le q$. The bound is conditional on the entire
+past, which will allow us to multiply bounds along a prescribed
+sequence of outcomes.
+
+\clearpage
+\subsection{A relative bound for two low mark counts}
+The probability that neither of two cells has accumulated $k$
+marks can be very small. An additive error from all simultaneous
+marks would be too large after summing over all cell pairs.
 Put $v=tq\to\infty$, $v=O(\log N)$ and
 $u_0=\Pr(\mathrm{Bin}(t,q)<k)$. For two cells, the conditional
 probabilities of no mark, either specified single mark and a double
@@ -464,13 +840,35 @@ bounds along each possible history of mark outcomes and sum. This gives
  \frac{(t)_{i+j-b}}{(i-b)!(j-b)!b!}
  q^{i+j-2b} B_0^b(1-2q+B_0)^{t-i-j+b},
 \]
-where $(t)_a$ is the falling factorial. For $b=0$ this is at most
-$1+O_D(v/N)$ times the product of the two binomial point probabilities:
-the factorial ratio is at most one, $t(B_0+q^2)=O(v/N)$ and
-$i+j$ is bounded. For $b\ge1$ the ratio to the $b=0$ bound is
-$O_D((B_0/(tq^2))^b)=O_D((Nv)^{-b})$. Thus the joint probability of
+where $(t)_a$ is the falling factorial. We claim the probability of
 two counts below $k$ is at most $(1+O_D(v/N))u_0^2$.
 
+Here $(i-b)$ attempts mark only the first cell, $(j-b)$ mark only
+the second, and $t-i-j+b$ mark neither. This explains the
+multinomial coefficient even when the transition probabilities
+depend on the past.
+
+For the relative estimates, denote the displayed bound by $A_b$
+and set $p_i=\Pr(\mathrm{Bin}(t,q)=i)$. Direct division gives
+\[
+ \frac{A_0}{p_i p_j}
+ =\frac{(t)_{i+j}}{(t)_i(t)_j}
+ \left(\frac{1-2q+B_0}{(1-q)^2}\right)^t
+ \left(\frac{1-q}{1-2q+B_0}\right)^{i+j}.
+\]
+The middle factor is bounded by $\exp(Ct(B_0+q^2))$ and the
+last one by $1+O_D(q)$. For $b\ge1$ the exact ratio is
+\[
+ \frac{A_b}{A_0}=
+ \frac{(i)_b(j)_b}{b!(t-i-j+b)_b}
+ \left(\frac{B_0(1-2q+B_0)}{q^2}\right)^b .
+\]
+Since $B_0/q=1/N+3q\le4/N$ and $tq=v$, summing the
+finitely many terms adds a relative error $O_D(1/(Nv))$.
+These bounds are uniform in the initial table and the selected pair.
+
+\clearpage
+\subsection{Distinguishing the two laws and completing the proof}
 Let $Z$ count selected cells with fewer than $k$ marks and $Y$ the
 number of selected cells currently positive. We have $Z\le Y$,
 $\mu=\E Z=mu_0$, and
@@ -478,17 +876,48 @@ $\Var Z\le\mu+O_D(v/N)\mu^2$. For fixed $a>0$ take
 \[
  t=\lfloor L(\log m+(k-1)\log\log m-a)\rfloor .
 \]
+For each fixed $i<k$, the mass function satisfies
+\[
+ \binom ti q^i(1-q)^{t-i}
+ =\frac{v^i}{i!}\,\frac{(t)_i}{t^i}\,
+   \exp\big(-v+O_D(tq^2+q)\big).
+\]
+Here $v\sim\log m$ and $v\to\infty$. The term $i=k-1$
+dominates the sum, with the same conclusion for $k=1$ where
+there is only one term.
 Since $tq^2=o(1)$, the binomial lower tail is asymptotic to
 $e^{-v}v^{k-1}/(k-1)!$, giving $\mu\to e^a/(k-1)!$.
+The cancellation behind this limit is
+\[
+ m e^{-v}v^{k-1}=e^{a+O(q)}
+                    \left(\frac{v}{\log m}\right)^{k-1}.
+\]
+Only $Y$ is observable from the final table. The auxiliary marks
+are used solely to lower bound its upper tail.
 Chebyshev's inequality gives $\Pr_x(Y\ge\mu/2)\ge1-4/\mu-o(1)$.
 In equilibrium $\pi Y\le Cm/N\le C$, so the same event has probability
 at most $2C/\mu$. Taking $a$ large enough proves \eqref{fine}.
+Indeed the event $\{Y\ge\mu/2\}$ gives
+\[
+ \liminf_{N\to\infty}d_x(t)
+ \ge 1-(4+2C)(k-1)!\,e^{-a}.
+\]
+Choosing $a$ so this exceeds $\epsilon$ proves the asserted
+one-sided bound uniformly for $k\le D$. The initial multiplicities
+affect the logarithmic correction because several decreases are
+necessary before the first zero.
 With $k=1$ this gives the fixed accuracy lower bound.
 For $\epsilon\le1/4$ combine it with the eigenfunction bound using
 $\max(a,b)\ge(a+b)/2$ and $\log(1/(2\epsilon))\ge
 \frac12\log(1/\epsilon)$. For $1/4<\epsilon\le1/2$ use monotonicity.
+Finally $R=\Theta_D(N^4)$ follows from the positive bounded
+margins, so $L=4R/N$ has order $N^3$ for the lazy rectangle
+rule. For the corrected pair rule $L=N$.
+
 This completes both proofs. \hfill$\square$
 
+\clearpage
+\normalsize
 \begin{thebibliography}{9}
 \bibitem{dg} P. Diaconis and A. Gangolli.
 \href{https://purl.stanford.edu/ns813ny4921}{Rectangular Arrays with Fixed Margins}.
