@@ -1,5 +1,5 @@
 # Lake build outputs and fetched dependencies
-/.lake/
+.lake/
 
 # TeX intermediate files (the PDFs are tracked)
 *.aux

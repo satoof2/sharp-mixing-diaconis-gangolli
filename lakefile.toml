@@ -9,3 +9,5 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "DG"
+# Build every module under DG/, including audit files not imported by DG.lean.
+globs = ["DG.*"]
