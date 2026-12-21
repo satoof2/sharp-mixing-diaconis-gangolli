@@ -1,6 +1,12 @@
 # Sharp Mixing Times for the Diaconis–Gangolli Chain with Bounded Margins
 
-[Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex)
+[English PDF](main.pdf) · [English LaTeX source](main.tex)
+
+**周辺和が有界な分割表における Diaconis–Gangolli 連鎖の混合時間の最適オーダー**
+
+[日本語版PDF](main-ja.pdf) · [日本語版LaTeXソース](main-ja.tex)
+
+日本語版と英語版のページ構成は共通です。1〜3ページに問題設定・研究史・主結果と各補題の解説、4〜18ページに証明、19ページに参考文献を収録しています。
 
 For nonnegative integer tables with prescribed positive margins bounded by a fixed $D$ and total mass $N$, the lazy unit exchange chain has worst-case total variation mixing time
 
@@ -25,4 +31,6 @@ Part I presents the problem, its history, the main theorems and the role of each
 | 16–18 | Survival probabilities and the multiplicity lower bound |
 | 19 | References |
 
-To build the PDF, run `tectonic main.tex`.
+To build the English PDF, run `tectonic main.tex`.
+
+日本語版は `tectonic main-ja.tex` で生成できます。日本語フォントには、ヒラギノ明朝 ProN とヒラギノ角ゴシック W6、または Noto Serif CJK JP と Noto Sans CJK JP を使います。

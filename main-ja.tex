@@ -1,0 +1,789 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{xeCJK}
+\IfFontExistsTF{Hiragino Mincho ProN}{
+  \setCJKmainfont[BoldFont={Hiragino Sans W6}]{Hiragino Mincho ProN}
+  \setCJKsansfont{Hiragino Sans W6}
+}{
+  \setCJKmainfont[BoldFont={Noto Sans CJK JP}]{Noto Serif CJK JP}
+  \setCJKsansfont{Noto Sans CJK JP}
+}
+\definecolor{ink}{HTML}{155568}
+\usepackage[unicode,colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={周辺和が有界な分割表における Diaconis–Gangolli 連鎖の混合時間の最適オーダー}}
+\renewcommand{\abstractname}{要旨}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\proofname}{証明}
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{補題}
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\mix}{\mathrm{mix}}
+\newcommand{\rel}{\mathrm{rel}}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\setlength{\emergencystretch}{2em}
+\linespread{1.04}
+\raggedbottom
+\title{\bfseries 周辺和が有界な分割表における\\Diaconis--Gangolli 連鎖の混合時間の最適オーダー}
+\author{}
+\date{2026年12月}
+\begin{document}
+\maketitle
+\begin{abstract}
+各行和・各列和が正で固定定数 $D$ 以下となる、総和 $N$ の非負整数分割表を考える。
+遅延付き Diaconis--Gangolli 単位交換連鎖が一様分布に近づくまでの試行回数は、
+$0<\epsilon\le1/2$ に対し $\Theta_D(N^3\log(N/\epsilon))$、緩和時間は $\Theta_D(N^3)$ であることを示す。
+これにより、Dittmer が Diaconis と Saloff-Coste の予想として紹介した上界が得られる。
+交換の提案方法を変えると、混合時間は $\Theta_D(N\log(N/\epsilon))$ に短縮される。
+証明では、置換上のエントロピー評価を分割表の一様分布に移し、二つの測度から共通部分を繰り返し除いて加法誤差を制御する。
+下界には、初めに正であったセルがゼロになるまでに必要な減少回数を用いる。
+\end{abstract}
+
+\section*{第I部　問題設定と結果}
+第1節から第3節では、問題の背景、主定理、各補題の役割を解説する。証明は第II部にまとめた。本文中の節番号から対応する証明を参照できる。
+
+\section{問題設定と研究史}
+$r\in\{1,\ldots,D\}^I$ と $c\in\{1,\ldots,D\}^J$ の成分の総和がともに $N$ であるとする。
+次の集合上の一様分布を $\pi$ と書く。
+\[
+ \Omega=\{x\in\mathbb Z_{\ge0}^{I\times J}:x\one=r,\ x^\top\one=c\}.
+\]
+行と列にはそれぞれラベルがあり、禁止セルはない。$R=\binom I2\binom J2$ とする。
+2行と2列の交点にある四つのセルを矩形と呼ぶ。単位交換とは、この矩形に
+\[
+ \pm\begin{pmatrix}1&-1\\-1&1\end{pmatrix}
+\]
+のいずれかを加える操作である。遅延付き連鎖 $P$ は確率 $1/2$ でその場にとどまる。
+残りの場合には矩形と符号を独立に一様に選び、負の成分が生じる提案は棄却する。
+休止も棄却も1試行に数える。各実行可能な有向交換の確率は $1/(4R)$ である。
+
+遷移核 $K$ に対し $d_x(t)=\|K^t(x,\cdot)-\pi\|_{\tv}$ とおく。
+全変動距離は $\ell^1$ 距離の半分である。$d_x(t)$ が初めて $\epsilon$ 以下になる時刻を
+$t_x(\epsilon)$、最悪初期状態での混合時間を $t_{\mix}=\max_x t_x$ と書く。
+固有値を降順に並べ、緩和時間を $t_{\rel}=1/(1-\lambda_2)$ と定める。対数はすべて自然対数とする。
+
+\paragraph{研究史}
+Diaconis と Gangolli \cite[第10節A]{dg} は単位交換によるランダムウォークを記述した。
+これらの移動は2元分割表の基本的なマルコフ基底をなす \cite{ds}。
+Dittmer \cite[第5.2.3節、定理5.2.9]{dittmer} は周辺和が定数で抑えられる場合に
+$O(n^7\log n)$ の上界を与え、同論文73ページで $O(n^3\log n)$ という上界を
+Diaconis と Saloff-Coste の予想として紹介している。ここで $n$ は列数を表す。
+$N/D\le I,J\le N$ なので、以下の結果は、周辺和が上限の範囲内で不揃いでも予想されたオーダーを与える。
+遅延の規約は Dittmer に従う。
+
+Simper \cite[定理5.4]{simper} は互換を使って緩和時間を比較した。本稿では一点から出発したときの全変動距離を評価する。
+矩形熱浴法では一度に複数単位を動かせる。Chen \cite[第7.2節]{chen} は単位交換と熱浴法のスペクトルギャップを比較した。本稿では単位交換を直接扱う。
+一つの標本を厳密に一様生成する問題については、Arman、Gao、Wormald \cite[定理1]{agw} が
+$5D^4<N$ の下で期待線形時間のアルゴリズムを与えている。
+
+\section{主結果}
+\begin{theorem}\label{main}
+$D$ を固定する。$N\to\infty$ のとき、上記の周辺和全体にわたり一様に、遅延付き連鎖について次が成り立つ。
+\[
+ t_{\mix}(\epsilon)=\Theta_D\big(N^3\log(N/\epsilon)\big)
+ \quad(0<\epsilon\le1/2),\qquad t_{\rel}=\Theta_D(N^3).
+\]
+さらに、固定した任意の $0<\epsilon<1$ と任意の初期表 $x$ に対し、
+$t_x(\epsilon)\ge (4R/N)(\log N-O_{D,\epsilon}(1))$ である。
+\end{theorem}
+
+混合時間は、初期表の違いが分布にどれほど長く残るかを測る。緩和時間は、固有値から見た最も遅い減衰の時間尺度である。
+精度を固定すると両者には $\log N$ のオーダーの差がある。許容誤差をさらに $1/N$ 倍にしても、混合時間のオーダーは $N^3\log N$ のままである。
+ここで最適性は増大のオーダーについていう。先頭定数とカットオフの有無は本解析では決まらない。
+
+\subsection{提案方法は試行回数にどう影響するか}
+$F\in\{4R,2R,N^2\}$ に対し、実行可能な各有向交換に確率 $1/F$ を割り当て、残りの確率で現在の表にとどまる核を $K_F$ とする。
+$Q=K_{N^2}$、$K=K_F$ と書くと、次の関係が成り立つ。
+\[
+ p=N^2/F,\qquad L=F/N,\qquad K=(1-p)\id+pQ.
+\]
+十分大きな $N$ では、これらは同じ連結な状態空間上の遅延付き可逆連鎖である（第\ref{setup}節）。
+実際に表が変化するという条件の下では、いずれも同じ隣接表の集合から一様に選ぶ。異なるのは変化が起きる頻度である。
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+提案方法 & $F$ & 固定精度の混合時間\\
+\midrule
+矩形と符号（遅延あり） & $4R$ & $\Theta_D(N^3\log N)$\\
+矩形と符号（遅延なし） & $2R$ & $\Theta_D(N^3\log N)$\\
+補正付きスロット対 & $N^2$ & $\Theta_D(N\log N)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+矩形は $N^4$ のオーダーで存在するが、正のセルを二つ選ぶ方法は $N^2$ のオーダーしかない。
+正のセルから選び始めることで、必要な試行回数を $N^2$ のオーダーの倍率で削減できる。
+一つのセルに複数の単位があると選ばれやすくなるため、以下の受理確率で補正する。
+
+\begin{theorem}\label{rates}
+三つの $F$ のいずれについても
+\[
+ t_{\mix}(\epsilon)=\Theta_D\big(L\log(N/\epsilon)\big)
+ \quad(0<\epsilon\le1/2),\qquad t_{\rel}=\Theta_D(L).
+\]
+が成り立つ。$1\le k\le D$ に対し $m_k=|\{(i,j):x_{ij}\ge k\}|\to\infty$ なら、固定した $0<\epsilon<1$ について
+\begin{equation}\label{fine}
+ t_x(\epsilon)\ge L\big[\log m_k+(k-1)\log\log m_k-O_{D,\epsilon}(1)\big].
+\end{equation}
+\end{theorem}
+
+初めに値が $k$ のセルは、少なくとも $k$ 回減少しなければゼロにならない。この制約が式\eqref{fine}の追加の対数項に現れる。
+例えば $N=Dn$、$x=D\id_n$ なら角括弧内は
+$\log N+(D-1)\log\log N-O_{D,\epsilon}(1)$ となる。
+これは下界の精密化であり、上界から第2項までは決まらない。両定理の証明は第\ref{finish}節に示す。
+
+\paragraph{ペアサンプラー $Q$ の実装}
+行ごとに各単位の格納位置（スロット）を設け、そこに列ラベルを記録する。
+全行のスロットから復元抽出で独立に二つ選ぶ。同じ行または同じ列なら何もしない。
+それ以外では、選んだ二つのセルの値を $a,b$ として、確率 $1/(2ab)$ で列ラベルを交換し、残りの確率でそのままにする。
+疎な入力から線形時間で初期化すれば、1試行の期待語演算数は $O_D(1)$ である。第\ref{setup}節で補正の根拠を示す。
+
+\section{各補題の役割}
+$\mu$ に関する期待値を $\mu f$ と書き、非負関数 $f$ に対して
+$\Ent_\mu f=\mu(f\log f)-(\mu f)\log(\mu f)$ と定める。$0\log0=0$ とする。
+$\pi f=1$ のとき $f$ を密度と呼ぶ。超過量を $T=N-|\{(i,j):x_{ij}>0\}|$、
+階乗重みを $W=\prod_{ij}x_{ij}!$ とする。特に断らない限り以下の定数は $D$ にのみ依存する。
+
+\begin{lemma}[セル内の重複]\label{tail}
+任意の固定した $z\ge1$ に対し $\pi(z^T)\le C_{D,z}$ である。
+\end{lemma}
+重複が多くても、各行・各列の正のセル数は有界である。重複セルが関わる交換の多くは質量を空のセルに移す。
+この補題は定常状態で大きな $T$ がどの程度まれかを定量化する。$W\le D^T$ は個々の表では指数的に大きくなり得るが、期待値は一様に抑えられる。第\ref{setup}節を参照。
+
+\begin{lemma}[置換のエントロピー]\label{perm}
+$N$ 個のスロット間の全単射の一様分布を $u$ とする。核 $S$ は半分の確率で休止し、残りの場合に独立一様に選んだ二位置の像を交換する。
+$S_\sigma=S(\sigma,\cdot)$ と書く。非負関数 $g$ と実数値関数 $h$ に対し、
+\[
+ \Ent_u g\le 2(N-1)\E_{\sigma\sim u}\Ent_{S_\sigma}g,\qquad
+ \Var_u h\le4N\langle h,(\id-S)h\rangle_u
+\]
+\end{lemma}
+第1式は、1回のランダムな互換で見えるエントロピーの平均を使って全体のエントロピーを評価する。
+スロットを区別することで、各表の表現数の違いを補正する前にこの評価を利用できる。第\ref{permproof}節を参照。
+
+\begin{lemma}[分割表の一様分布への移送]\label{transfer}
+定数 $A,M>0$ が存在し、任意の $f\ge0$ と整数 $s\ge0$ に対して
+\begin{equation}\label{decay}
+ \Ent_\pi(K^sf)\le e^{-s/(AL)}\Ent_\pi f+M\pi f .
+\end{equation}
+\end{lemma}
+一点に集中した分布のエントロピーは高々 $\log N!$ なので、$O_D(L\log N)$ 試行後にはどの初期密度のエントロピーも定数で抑えられる。
+ただし加法項が残るため、この評価だけでは任意の精度に到達できない。第\ref{transferproof}節ではスロットの重み変更に伴う誤差を扱う。
+
+\begin{lemma}[共通部分を除いた質量の収縮]\label{res}
+等しい質量 $m$ をもつ非負関数 $f,g$ に対し $\Phi(f,g)=m+\delta(\Ent_\pi f+\Ent_\pi g)$ とおく。
+定数 $\delta,c>0$ が存在し、$s=\lceil cL\rceil$ として $K^s(f-g)$ の正部分と負部分の大きさを $f',g'$ と書くと
+$\Phi(f',g')\le(3/4)\Phi(f,g)$ が成り立つ。
+\end{lemma}
+各区間の終了時に両分布の共通部分を除いても差は正確に保存される。取り除ける質量が少なければエントロピーが減る。
+この二つの場合を合わせると、初期緩和後に必要な追加試行回数は $O_D(L\log(1/\epsilon))$ となる。第\ref{resproof}節を参照。
+
+\clearpage
+\linespread{1.18}\large
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\section*{第II部　証明}
+\section{提案確率とセル内の重複}\label{setup}
+\subsection{矩形の提案から実行可能な交換へ}
+一度の単位交換で表 $x$ から表 $y$ に移れるとき $x\sim y$ と書く。$x$ の隣接表の個数を $d(x)$ とすると、遷移行列の成分は
+\[
+ K_F(x,y)=
+ \begin{cases}
+  1/F & x\sim y,\\
+  1-d(x)/F & x=y,\\
+  0 & \text{その他}.
+ \end{cases}
+\]
+となる。変化した四つのセルから矩形が分かり、値の減った二つのセルから符号が決まる。
+したがって $F=4R,2R$ の場合は、棄却による自己ループも含めて上式が従う。
+ペアを使う場合には同じ二つのセルを選ぶ方法の数も考慮する必要がある。
+
+\paragraph{三つの連鎖}
+$R=\Theta_D(N^4)$ なので、十分大きな $N$ に対して $p\le1$ となる。
+交換は減らす二つの正のセルの順序なし対で決まる。その数は高々 $\binom N2$ だから、$Q$ の保持確率は少なくとも $1/2$ であり、$K$ でも同様である。対称性から可逆性が従う。
+
+連結性を見るため、行 $i$ に $r_i$ 個、列 $j$ に $c_j$ 個の区別されたスロットを割り当てる。
+行スロットから列スロットへの全単射を与えると、各行から各列に対応する個数が一つの表を定める。
+すべての表はこうして得られる。二つの像を交換すると、表は変化しないか、実行可能な単位交換で移る。
+全単射どうしは互換で結ばれるから表の空間も連結である。また $|\Omega|\le N!$ である。
+
+\paragraph{スロット対の計数}
+例えば減らすセルの値が2と3なら、それぞれから1単位を選ぶ方法は6通り、順序を含めて12通りある。
+受理確率は $1/12$ なので、提案確率 $12/N^2$ は受理後に $1/N^2$ となる。逆方向の提案には交換後の値を使う。提案確率が異なっていても受理後の確率は同じである。
+
+一般に値 $a,b$ のセルを減らす提案を生む順序付き対はちょうど $2ab$ 個で、受理後の確率は $1/N^2$ となる。
+$a,b$ の取得には選んだ2行の走査で足りる。各スロットに行番号を持たせ、一様乱数語を使える対数語長の計算モデルを仮定すると、疎な入力の初期化に時間・空間とも $O_D(N)$、1試行に期待 $O_D(1)$ 語演算を要する。
+
+\paragraph{時間尺度}
+任意の関数 $h$ に対して
+\[
+ (K_F-\id)h(x)=\frac1F\sum_{y\sim x}(h(y)-h(x)).
+\]
+である。したがって $p=N^2/F$ は現在の表によらない。一方、実際に表を離れる確率 $d(x)/F$ は表に依存し得る。
+$Q$ の評価を $K_F$ に換算する際に $N/p=L$ を用いる。
+
+\clearpage
+\subsection{定常分布における重複の裾確率}
+\begin{proof}[補題\ref{tail}の証明]
+正のセル数を $s(x)$、値が2以上のセル数を $m(x)$ とする。
+各正セルの単位数は高々 $D$ であり、各重複セルが超過量に寄与する分も高々 $D$ である。したがって
+\[
+ s(x)\ge N/D,\qquad T(x)=\sum_{ij}(x_{ij}-1)_+,\qquad m(x)\ge T(x)/D .
+\]
+異なる行・列にある正のセル二つの値を $a,b$、その矩形の残りの二つの値を $a',b'$ とする。
+交換で正からゼロ、ゼロから正に変わるセルを数えると
+\[
+ \Delta T=\one_{\{a=1\}}+\one_{\{b=1\}}
+           -\one_{\{a'=0\}}-\one_{\{b'=0\}} .
+\]
+を得る。
+
+同じ行か列にある正セルの対、または交差先のいずれかが正である対を例外と呼ぶ。
+一つ目のセルを固定すると、例外となる相手は、その列に正セルをもつ行、またはその行に正セルをもつ列に属する。
+どちらも高々 $D$ 本で各々の正セル数は高々 $D$ だから、相手は高々 $2D^2$ 個である。
+よって $T$ を増やし得る対は $O_D(N)$ 個に限られる。
+
+例外でない対なら、どちらか一方の値が2以上のとき $T$ は必ず減る。
+このような重複セルは少なくとも $T/D$ 個あり、それぞれに対して例外でない相手が少なくとも $N/D-2D^2$ 個ある。
+二重計数の可能性を考慮して2で割ると、$Q$ について
+\[
+ \Pr_x(\Delta T<0)\ge c_0T/N,\qquad
+ \Pr_x(\Delta T>0)\le C/N,\qquad |\Delta T|\le2.
+\]
+となる。実際、減少確率は $m(x)(N/D-2D^2)/(2N^2)$ 以上であり、$N\ge4D^3$ なら $T/(4D^2N)$ 以上である。
+補助連鎖 $Q$ の定常分布は $K$ と同じである。
+
+$a_j=\pi(T=j)$ とし、負の添字ではゼロとおく。定常状態では集合 $\{T\ge j\}$ から出る流量は、レベル $j$ からの分だけで少なくとも $c_0ja_j/N$ である。
+一方、流入は $j-1,j-2$ からのみ起こり、高々 $C(a_{j-1}+a_{j-2})/N$ である。
+両流量が等しいことから、$j\ge1$ で $ja_j\le C(a_{j-1}+a_{j-2})$ を得る。
+
+$G(z)=\sum_j a_j z^j$ とおく。両辺に $z^{j-1}$ を掛けて足すと、右辺の二項はそれぞれ $CG(z)$ と $CzG(z)$ を与え、$G'(z)\le C(1+z)G(z)$ となる。$G$ は有限多項式で $G(1)=1$ だから
+\[
+ \log G(z)\le C\int_1^z(1+y)\,dy=C(z-1)+C(z^2-1)/2 .\qedhere
+\]
+\end{proof}
+
+\clearpage
+\section{補題\ref{perm}の証明}\label{permproof}
+\subsection{条件付きエントロピー}
+まず、証明に現れる二種類の平均操作がなぜ逆向きの不等式を与えるかを確認する。
+$a>0$ に対し $y\ge0$ 上で $\psi_a(y)=y\log(y/a)-y+a$ と定める。
+この関数は $y=a$ で最小値ゼロをとる。$\bar g=vg$ と書くと、展開によって
+\[
+ v\psi_a(g)=\Ent_v g+\psi_a(\bar g).
+\]
+を得る。$\bar g=0$ のときは $a$ をゼロに近づけると最後の項もゼロに近づく。したがって確率分布 $v$ に対し
+\[
+ \Ent_v g=\inf_{a>0}v[g\log(g/a)-g+a].
+\]
+である。
+
+右辺は $v$ について線形な汎関数の下限だから、エントロピーは分布について凹である。
+また被積分関数が非負なので、各点で $v\le Cw$ が成り立てば $\Ent_v g\le C\Ent_w g$ となる。
+一方、関数についての凸性は対数和不等式から従う。
+
+実際、$g=\sum_j p_jg_j$ が凸結合なら、各点 $x$ で対数和不等式を適用すると
+\[
+ g(x)\log\frac{g(x)}{vg}
+ \le\sum_j p_j g_j(x)\log\frac{g_j(x)}{vg_j}.
+\]
+となる。積分すれば凸性が従う。質量ゼロの項は除いてよい。
+分布の混合 $v=\sum_jp_jv_j$ に対しては、先の下限表示により $\Ent_v g\ge\sum_jp_j\Ent_{v_j}g$ となる。
+
+一様な全単射をとり、それとは独立に選んだ一様な順序で像を一つずつ開示する。
+順序を固定して、$i$ 個の像を開示した時点の情報を $\mathcal F_i$ とし、$g_i=\E[g\mid\mathcal F_i]$、$\phi(y)=y\log y$ とおく。
+$\E[g_i\mid\mathcal F_{i-1}]=g_{i-1}$ を用い、$\phi(g_i)$ の期待値の増分を足し合わせると
+\[
+ \Ent_u g=\sum_{i=1}^N\E\left[
+  \E[\phi(g_i)\mid\mathcal F_{i-1}]-\phi(g_{i-1})\right].
+\]
+を得る。角括弧の中は、次に取り得る像の集合上で計算した条件付き平均のエントロピーである。
+この量を互換に関する平均で抑える段階で、置換空間の構造を使う。
+
+\clearpage
+\subsection{条件付きの補完を結び付ける}
+既に開示した像を固定し、未開示の位置が $\ell$ 個で、次の位置を $i$ とする。残りを一様に補完して全単射 $\sigma$ を得る。
+位置 $i$ の像を $b$ に指定するには、位置 $i$ と $\sigma^{-1}(b)$ の像を交換すればよい。
+この操作で得られる各補完の原像はちょうど $\ell$ 個ある。よって操作後の $g$ を元の補完について平均すれば、次の像を $b$ と指定した条件付き平均になる。
+
+実際、指定後の補完から出発し、位置 $i$ の像を未開示だった任意の位置の像と交換すると、元の補完をすべて重複なく復元できる。
+位置 $i$ 自身も相手として許す。残った像の集合を $\mathcal B$、指定後の補完を $\sigma_b$ とし、$h_\sigma(b)=g(\sigma_b)$ と書く。
+前節の角括弧の中は、関数についての凸性から
+\[
+ \Ent_{\mathrm{Unif}(\mathcal B)}(\E_\sigma h_\sigma)
+ \le \E_\sigma\Ent_{\mathrm{Unif}(\mathcal B)} h_\sigma .
+\]
+と評価できる。$\sigma$ を固定すれば、一様に $b$ を選ぶことは、位置 $i$ 自身を含む残りの $\ell$ 個の位置から交換相手を一様に選ぶことに等しい。
+
+次に開示順序について平均する。どの順序を固定しても、開示済みの部分と一様な補完を合わせると各全単射の確率は $1/N!$ になる。
+この分布は順序によらない。したがって完成した $\sigma$ を条件としても順序は一様である。
+
+$\sigma$ を固定し、分布についての凹性を用いると、エントロピーの内側で順序を平均して上界を得られる。
+平均した分布では保持確率が $1/\ell$、各互換の確率が $(1-1/\ell)/\binom N2\le2/N^2$ となる。
+保持を含めてこの分布は $2S_\sigma$ で上から抑えられる。最後の開示の寄与はゼロだから、残りの $N-1$ 項を足せばエントロピーの不等式が従う。
+
+分散の評価には $\Ent_v(1+th)$ の $t^2$ の係数が $\Var_v(h)/2$ であることを使う。
+局所分散は中心を $h(\sigma)$ に置いた二乗偏差の平均以下なので、
+\[
+ \Var_u h\le2(N-1)\E_u\Var_{S_\sigma}h
+ \le2(N-1)\sum_{\sigma,\tau}u(\sigma)S(\sigma,\tau)
+                  (h(\tau)-h(\sigma))^2 .
+\]
+右辺の和は定常性により $2\langle h,(\id-S)h\rangle_u$ に等しい。これで分散の不等式も従う。\hfill$\square$
+
+\clearpage
+\section{補題\ref{transfer}の証明}\label{transferproof}
+\subsection{階乗重みが現れる理由}
+全単射 $\sigma$ の定める表を $X(\sigma)$ と書く。
+各行 $i$ のラベル付きスロットを、行き先の列に応じて大きさ $x_{i1},\ldots,x_{iJ}$ の組に分ける。
+次に列 $j$ ごとに、そこへ来る $c_j$ 個のスロットを列側のラベル付き位置に対応させる。
+$A_*=\prod_i r_i!\prod_j c_j!$ と書くと
+\[
+ |X^{-1}(x)|=
+ \prod_i\binom{r_i}{x_{i1},\ldots,x_{iJ}}\prod_j c_j!
+ = A_*/W(x).
+\]
+となる。例えば値2のセルでは、二つの単位を入れ替えても行き先の列の割当てが変わらないため、表現数に $1/2$ の因子が現れる。
+
+表上の関数と、その関数を全単射上に引き戻したものを同じ記号で表す。
+先の個数に $W$ を掛けて全表について足せば、$Z=uW=A_*|\Omega|/N!$ を得る。
+したがって $\nu=Wu/Z$ を $X$ で写した分布は $\pi$ となり、補題\ref{tail}により
+\[
+ 1\le Z=1/\pi(W^{-1})\le\pi W\le C
+\]
+が成り立つ。
+
+表 $x$ に写る全単射 $\sigma$ を固定し、$v=S_\sigma$ とおく。
+$v$ を表に写したとき、値 $a,b$ のセルを減らす交換の確率は $ab/N^2$ である。
+$a,b\le D$ かつ $Q(x,x)\ge1/2$ なので、保持を含め、この分布は $C Q(x,\cdot)$ 以下である。
+
+正規化の等式は $\nu$ の下で $1/W$ の期待値を取れば確かめられる。
+実際 $\pi(1/W)=u(1)/Z=1/Z$ であり、Cauchy--Schwarz の不等式より $\pi(W)\pi(1/W)\ge1$ である。
+また $1\le j\le D$ なら $j!\le D^{j-1}$ なので $W\le D^T$ となる。
+
+局所的な比較はスロット数からも直接分かる。$N^2$ 個の順序付き対のうち、休止のための独立なコインを考慮する前に目的の互換を生むものは $2ab$ 個ある。
+よって任意の非負の表関数 $h$ について
+\[
+ S_\sigma(h\circ X)\le \max(D^2,2)\, Qh(X(\sigma)).
+\]
+となる。エントロピーの比較では、現在位置への確率を含めて評価することが重要である。
+$W$ 自体には $N$ によらない各点での上界がない。そこで、以下では一度の遷移に沿った重みの比を用いる。
+
+\clearpage
+\subsection{局所エントロピーと重みの誤差の分離}
+$\pi f=1$ とし、補題\ref{perm}を $Wf/Z$ に適用する。
+$v$ の台の上で $w(\tau)=W(\tau)/W(\sigma)$ とおく。エントロピーの斉次性により
+\[
+ \Ent_\pi f+\pi(f\log W)-\log Z
+ \le 2(N-1)\E_{\sigma\sim\nu}\Ent_v(wf).
+\]
+を得る。両辺の計算を確認しよう。まず $u(Wf/Z)=1$ であって、
+\[
+ u[(Wf/Z)\log(Wf/Z)]
+ =\pi(f\log f)+\pi(f\log W)-\log Z.
+\]
+となる。各中心 $\sigma$ で局所エントロピーから因子 $W(\sigma)/Z$ を斉次性によってくくり出す。
+これにより外側の分布は $u$ から $\nu$ に変わり、内側に相対重み $w$ が残る。
+
+値 $a,b$ のセルを減らし、値 $a',b'$ のセルを増やす交換では、重みの比は
+$(a'+1)(b'+1)/(ab)$ である。したがって $D^{-2}\le w\le D^2$ となる。
+エントロピーを展開すると
+\[
+ \Ent_v(wf)=(vw)\Ent_{wv/(vw)}f+v[wf\log(w/(vw))].
+\]
+を得る。実際 $m=v(wf)$ とおくと、右辺第1項は
+$v[wf\log f]-m\log(m/(vw))$ である。これに第2項を加えると
+$v[wf\log(wf)]-m\log m$ となる。$m=0$ のときは両辺ともゼロである。
+
+表上の任意の非負関数 $h$ に対する評価 $v[wh]\le D^2 C Qh(x)$ は、特に $\psi_a(f)$ に使える。
+$a$ について下限を取ると、改めて正規化因子を導入することなく、第1項は $C\Ent_{Q(x,\cdot)}f$ 以下と分かる（第\ref{permproof}節）。
+
+$A_\sigma=\{\tau:w(\tau)\ne1\}$ とおく。
+区間 $[D^{-2},D^2]$ 上で対数関数はリプシッツ連続だから、第2項の絶対値は次の量で抑えられる。
+\[
+ C\big(v[wf\one_{A_\sigma}]+v(wf)v(A_\sigma)\big).
+\]
+実際、$|\log w|\le C\one_{A_\sigma}$ であり、
+$|vw-1|\le v|w-1|\le C v(A_\sigma)$ から $|\log(vw)|\le C v(A_\sigma)$ が従う。
+後者は $w=1$ となる遷移に対しても必要な評価である。
+
+\clearpage
+\subsection{遷移の両端を入れ替えて平均をとる}
+補題\ref{tail}の例外対は $O_D(N)$ 個あり、それぞれに対応するスロット対は高々 $D^2$ 個である。
+例外対以外では重複セルに属するスロットを選んだ場合にだけ重みが変わり得る。
+そのようなスロットは高々 $2T$ 個なので、$v(A_\sigma)\le C(1+T(\sigma))/N$ である。
+
+詳しく見ると、値 $j\ge2$ のセルは $j\le2(j-1)$ 個のスロットを含む。
+一様に選んだ二位置の少なくとも一つがこれらのスロットに当たる確率は高々 $4T/N$ である。
+どちらも当たらず、二つの交差先がともに空なら、交換は二つの1を別の位置に移すだけで $W$ は変わらない。
+表を変えない提案でも $W$ は変化しない。
+
+ここで $f$ が遷移のどちらの端点で評価されるかが重要になる。次の恒等式で平均をとる向きを逆にする。
+\[
+ \nu(\sigma)S(\sigma,\tau)w(\tau)=\nu(\tau)S(\tau,\sigma).
+\]
+第1項には $\tau\in A_\sigma$ と $\sigma\in A_\tau$ の同値性を使う。
+第2項には $T(\sigma)\le T(\tau)+2$ を使う。どちらの項も平均後には $C(1+\pi(fT))/N$ 以下となる。
+
+実際に二つの和を書き下す。$a(\sigma)=S_\sigma(A_\sigma)$、$w_{\sigma\tau}=W(\tau)/W(\sigma)$ とおく。第1の和は
+\begin{align*}
+ &\sum_{\sigma,\tau}\nu(\sigma)S(\sigma,\tau)w_{\sigma\tau}
+          f(\tau)\one_{\{\tau\in A_\sigma\}}\\
+ &\qquad=\sum_\tau\nu(\tau) f(\tau)a(\tau)
+ \le (C/N)\pi[f(1+T)] .
+\end{align*}
+である。第2の和では向きを反転しても例外確率は元の中心で評価される。このため
+\begin{align*}
+ &\sum_{\sigma,\tau}\nu(\sigma)S(\sigma,\tau)w_{\sigma\tau}
+                  f(\tau)a(\sigma)\\
+ &\qquad=\sum_\tau\nu(\tau) f(\tau)\sum_\sigma S(\tau,\sigma)a(\sigma)\\
+ &\qquad\le (C/N)\sum_\tau\nu(\tau)f(\tau)(3+T(\tau)).
+\end{align*}
+となる。補題\ref{perm}の係数 $2(N-1)$ を掛けると、誤差は $1+\pi(fT)$ の定数倍以下になる。
+これらの評価は密度が一点に集中していても成り立つ。
+
+\clearpage
+\subsection{剰余項を一様に抑えたエントロピーの漸化式}
+$\pi$ を定常分布とする遷移行列 $Q$ に対して、局所エントロピーの両項を展開すると
+\begin{align*}
+ \sum_x\pi(x)\Ent_{Q(x,\cdot)}f
+ &=\pi Q(f\log f)-\pi[(Qf)\log(Qf)]\\
+ &=\pi(f\log f)-\pi[(Qf)\log(Qf)] .
+\end{align*}
+を得る。$\pi Qf=\pi f$ なので、全体のエントロピーの差をとる際に質量に由来する項は相殺される。
+また $Kf=(1-p)f+pQf$ と凸性から
+\[
+ \Ent_\pi(Kf)\le(1-p)\Ent_\pi f+p\Ent_\pi(Qf).
+\]
+となる。$\pi(f\log W)\ge0$ を左辺から除き、$\log Z$ の上界を使うと、$T$ を含む項は一つだけ残る。
+
+すなわち定常性から $\E_{x\sim\pi}\Ent_{Q(x,\cdot)}f=\Ent_\pi f-\Ent_\pi(Qf)$ であり、
+$K$ によるエントロピーの減少量は $Q$ による減少量の $p$ 倍以上である。$N/p=L$ を用いると
+\[
+ \Ent_\pi f\le CL[\Ent_\pi f-\Ent_\pi(Kf)]+C(1+\pi(fT)).
+\]
+が従う。まずこの定数 $C$ を固定する。$e^{2CT}\pi$ に比例する確率分布に対する相対エントロピーの非負性から
+$2C\pi(fT)\le\Ent_\pi f+\log\pi(e^{2CT})$ を得る。
+補題\ref{tail}により最後の対数は一様有界である。整理すれば、固定定数 $A,M$ に対し
+$\Ent_\pi(Kf)\le(1-1/(AL))\Ent_\pi f+M/(AL)$ となる。
+
+反復の計算を明示する。正規化を戻す前に $H_j=\Ent_\pi(K^j f)$ とおく。
+上の $\pi(fT)$ の評価は、密度比 $fG(e^{2C})/e^{2CT}$ の対数を $f\pi$ で積分したものである。
+係数 $2C$ は $G(e^{2C})$ の値とは独立に固定されている。漸化式を解くと
+\[
+ H_s\le (1-\eta)^s H_0+
+           M\eta\sum_{i=0}^{s-1}(1-\eta)^i
+ \le e^{-\eta s}H_0+M,\qquad \eta=1/(AL).
+\]
+を得る。$m=\pi f>0$ に対しては $f/m$ に適用し、両辺を $m$ 倍すれば式\eqref{decay}となる。
+このとき加法項は $Mm$ となる。質量へのこの依存性が、以下で共通部分を除く際に重要になる。\hfill$\square$
+
+\clearpage
+\section{補題\ref{res}の証明}\label{resproof}
+\subsection{密度が有界な場合からエントロピーが有界な場合へ}
+定常分布 $\rho$ をもつ可逆連鎖 $H$ に対して、ディリクレ形式を
+\[
+ \mathcal E_H(h)=\frac12\sum_{x,y}\rho(x)H(x,y)(h(x)-h(y))^2
+ =\langle h,(\id-H)h\rangle_\rho.
+\]
+と書く。ここでもう一度スロット上の比較を使う。今回は有界関数の差の二乗に適用する。
+
+\paragraph{エントロピーが有界なら共通部分が生じる}
+$0\le h\le a$、$k\ge1$ とし、中心を $uh$ にとって $\nu$ に関する積分を $W=k$ で分ける。
+$W\le k$ の部分では $\nu\le ku$ が成り立ち、残りの質量は $\pi W/k$ 以下である。したがって
+\[
+ \Var_\pi h\le k\Var_u h+Ca^2/k
+ \le CkL\langle h,(\id-K)h\rangle_\pi+Ca^2/k.
+\]
+を得る。実際、$S$ に関する辺の和で $u\le C\nu$ が使え、射影後の遷移分布は $CQ(x,\cdot)$ 以下である。
+補題\ref{perm}と $\id-K=p(\id-Q)$ を用いると第2の不等式が従う。
+
+詳しくは、$b=uh$ とし、引き戻した関数も $h$ と書くと
+\begin{align*}
+ \Var_\pi h&\le \nu[(h-b)^2\one_{\{W\le k\}}]
+                +\nu[(h-b)^2\one_{\{W>k\}}]\\
+ &\le k\,u[(h-b)^2]+a^2\pi(W>k).
+\end{align*}
+となる。第1項は $4kN\mathcal E_S(h)$ 以下であり、
+$\mathcal E_S(h)\le C\mathcal E_Q(h)=C\mathcal E_K(h)/p$ である。第2項は $a^2\pi W/k$ 以下である。
+
+$V_j=\Var_\pi(K^jh)$ とおく。遅延によりスペクトルは $[0,1]$ に含まれるから、二次形式として $\id-K^2\succeq\id-K$ が成り立つ。
+先の評価を $K^jh$ に適用すると
+\[
+ V_j-V_{j+1}\ge (V_j-Ca^2/k)/(CkL),\qquad
+ V_s\le a^2e^{-s/(CkL)}+Ca^2/k.
+\]
+を得る。ここでは $V_j-V_{j+1}=\langle K^jh,(\id-K^2)K^jh\rangle_\pi$ を使った。
+誤差項はこの漸化式の平衡値に対応し、試行回数に比例して蓄積することはない。
+
+$\Ent_\pi f\le U$ を満たす密度 $f$ に対し $h=f\wedge a$ とおく。
+$y\log y\ge-1/e$ より切り捨てた質量は高々 $(U+1/e)/\log a$ である。
+まずこれが $1/16$ 以下になるように $a>1$ を選び、次に $V_s\le1/16$ となるように $k$ と $s/L$ を順に大きくとる。よって
+\[
+ \tfrac12\pi|K^sf-1|\le\pi(f-h)+\tfrac12\sqrt{V_s}\le3/16.
+\]
+となる。平均 $\pi h$ との差は Cauchy--Schwarz の不等式により $\sqrt{V_s}/2$ 以下である。
+残りの二項は切断による差と $\pi h$ を1に置き換えた差であり、各々が切り捨てた質量の半分になる。
+
+\clearpage
+\subsection{共通部分を除いても保たれる収縮}
+$u_1=K^sf$、$u_2=K^sg$、$h_*=\min(u_1,u_2)$ とおく。
+新たな対 $f'=u_1-h_*$、$g'=u_2-h_*$ は
+\[
+ f'-g'=K^s(f-g),\qquad m'=m-\pi h_*=\tfrac12\pi|u_1-u_2|.
+\]
+を満たす。したがって反復の各段階で、評価したい差についての情報は失われない。
+
+\paragraph{共通質量の除去}
+$J_0=\Ent_\pi f+\Ent_\pi g$ とし、次の対に対応する量にはプライムを付ける。
+$0\le h\le u_0$ なら
+\[
+ \Ent_\pi h+\Ent_\pi(u_0-h)\le\Ent_\pi u_0+(\pi u_0)\log2 .
+\]
+である。分割によって $y\log y$ の積分は減少する。質量の項の変化は二値エントロピーの上界で抑えられる。
+実際、$m_*=\pi u_0>0$、$\theta=\pi h/m_*$ とすれば、質量の項の増加は
+\[
+ m_*[-\theta\log\theta-(1-\theta)\log(1-\theta)]\le m_*\log2 .
+\]
+である。積分の不等式は、$h\le u_0$、$u_0-h\le u_0$ により二つの対数をともに $\log u_0$ で上から抑えれば従う。
+
+この評価を $f'\le K^sf$ と $g'\le K^sg$ に適用し、式\eqref{decay}を使う。
+$s\ge AL\log4$ なら
+\[
+ m'\le m,\qquad J'_0\le J_0/4+Bm,\qquad B=2M+2\log2 .
+\]
+を得る。$\delta=1/[8(1+B)]$、$U=2/\delta$ と定め、この $U$ に対して前節の評価が使えるよう $s=\lceil cL\rceil$ を十分大きくとる。
+
+$m>0$ かつ $J_0\le Um$ なら、前節の評価を $f/m,g/m$ に適用できる。
+三角不等式から $m'\le3m/8$ となり、$\Phi'\le m/2+\delta J_0/4$ を得る。
+一方、$J_0>Um$ なら $m<\delta J_0/2$ だから、$\Phi'\le(9/8)m+\delta J_0/4\le3\Phi/4$ である。
+後者の定数を確認するため、$\Phi'$ の評価から目標の上界を引くと
+\[
+ (9/8)m+\delta J_0/4-(3/4)(m+\delta J_0)
+ =3m/8-\delta J_0/2<0 .
+\]
+となる。$B$ は最終的に選ぶ $s$ に依存しない。エントロピーの漸化式の定数から $B$ が決まり、それから $U$ が決まり、最後に区間の長さを選ぶ。
+質量ゼロの場合は自明である。\hfill$\square$
+
+\clearpage
+\section{定理\ref{main}と定理\ref{rates}の証明}\label{finish}
+\subsection{混合時間と緩和時間の上界}
+まず、混合時間の評価に二つの時間尺度が現れる理由を説明する。
+$x$ から出発したときの密度を $f_t(y)=K^t(x,y)/\pi(y)$ とおく。詳細釣合い条件より
+\[
+ f_{t+1}(y)=\sum_z \frac{\pi(z)K(z,y)}{\pi(y)}f_t(z)
+           =\sum_z K(y,z)f_t(z).
+\]
+となる。特に $f_0=\one_{\{x\}}/\pi(x)$、$\Ent_\pi f_0=\log(1/\pi(x))$ である。
+
+このように、可逆性により密度も $K$ に従って時間発展する。一点に集中した分布のエントロピーは $\log|\Omega|\le\log N!$ である。
+補題\ref{transfer}により $t_0=\lceil AL\log(N\log N)\rceil$ 試行後には、密度のエントロピーは $M+1$ 以下になる。
+この密度と定数関数1の対に補題\ref{res}を適用する。符号付きの差は反復ごとに正確に $K^s$ で進み、その正部分の質量は全変動距離に等しい。
+よってどの初期状態についても
+\[
+ d_x(t_0+js)\le [1+\delta(M+1)](3/4)^j.
+\]
+となる。実際、$j$ 回適用した後の対の差は $f_{t_0+js}-1$ である。
+この差の絶対値の積分の半分は、対の各関数がもつ質量以下であり、さらにその質量は $\Phi$ 以下である。したがって
+\[
+ j=\left\lceil
+ \frac{\log(1+\delta(M+1))+\log(1/\epsilon)}{\log(4/3)}
+ \right\rceil .
+\]
+とすればよい。初期の $t_0$ 試行が必要なのは一度だけである。追加の各区間には $s=O_D(L)$ 試行を要するので、
+\[
+ t_0+js\le C_D L(\log N+\log(1/\epsilon)).
+\]
+を得る。これが混合時間の上界である。
+
+次に第2固有値に属する固有関数の正部分と負部分の大きさを最初の対にとる。
+定数関数との直交性から両者の質量は等しい。$\lambda_2\ge0$ より、一区間で各部分は $\lambda_2^s$ 倍になる。
+具体的には $\pi\phi=0$ の固有関数 $\phi$ に対して
+\[
+ (K^s\phi)_+=\lambda_2^s\phi_+,\qquad
+ (K^s\phi)_-=\lambda_2^s\phi_- .
+\]
+である。$\Phi(\phi_+,\phi_-)$ は正なので、収縮不等式の両辺をこの値で割ると、斉次性から $\lambda_2^s\le3/4$ を得る。
+$a>0$ に対する $1/(1-e^{-a})\le1+1/a$ を $a=\log(4/3)/s$ に適用すれば、
+$t_{\rel}\le1+s/\log(4/3)$ が従う。
+
+\clearpage
+\subsection{高い精度を得るための試行回数}
+上界に現れた二つの要因に対応する下界を示す。まず減衰の遅い観測量を一つ見つけ、次に初めに正であった多数のセルが消えるまでに時間がかかることを示す。
+緩和時間の下界には最初の観測量だけで十分である。
+
+セル $e$ を固定し、$A_e=\{x:x_e>0\}$ とおく。
+指定した一対のスロットを対応させれば $\pi A_e>0$ が分かる。
+$A_e$ の各表には、$e$ と行も列も異なる正のセルが少なくとも $N/D-2D$ 個ある。
+それぞれが $e$ を減らす交換相手になる。交換後の表から逆操作を行うには、減らす二つのセルを高々 $D^2$ 通りの中から選べばよい。
+
+ここでは $e$ を減らすすべての交換を数え、交換後も $e$ が正のままである場合も含める。
+$e=(i,j)$ とすると、逆操作では行 $i$ と列 $j$ の正のセルを一つずつ減らす。この選択で矩形全体が決まる。
+すべての到着表について数えると
+\[
+ |\Omega|\pi(A_e)(N/D-2D)\le |\Omega|D^2 .
+\]
+を得る。したがって $\pi A_e\le C/N$ である。十分大きな $N$ ではこの確率は0と1の間にあり、指示関数の分散は正である。
+
+$e$ を減らす相手は高々 $N$ 個なので、$A_e$ を出る確率は高々 $q=N/F=1/L$ である。
+$\one_{A_e}$ のレイリー商から
+\[
+ 1-\lambda_2\le q/(1-C/N).
+\]
+となる。実際、$h=\one_{A_e}$ としてギャップの変分表示を使うと
+\[
+ 1-\lambda_2\le
+ \frac{\mathcal E_K(h)}{\Var_\pi h}
+ =\frac{\sum_{x\in A_e}\pi(x)K(x,A_e^c)}
+        {\pi(A_e)(1-\pi(A_e))}
+ \le\frac{q}{1-\pi(A_e)} .
+\]
+である。可逆性により、両方向の流量が等しく、辺の和の係数 $1/2$ が相殺される。これで緩和時間の下界を得た。
+
+第2固有関数の上限ノルムを1に規格化し、絶対値が最大となる点から出発する。
+その期待値から $2\max_x d_x(t)\ge\lambda_2^t$ が従うので、
+\[
+ t_{\mix}(\epsilon)\ge
+ \frac{\log(1/(2\epsilon))}{-\log(1-q/(1-C/N))}.
+\]
+を得る。$q\le1/N$ だから分母は $q(1+O_D(1/N))$ である。
+したがって $\log(1/(2\epsilon))$ の係数は少なくとも $(1-O_D(1/N))L$ となる。
+この評価には $\log N$ の項がない。その項を得るには複数のセルを同時に調べる必要がある。
+
+\clearpage
+\subsection{初めに正であったセルの残存}
+$1\le k\le D$ を固定し、初期値が $k$ 以上のセルの集合を $A$ とする。
+これらのセルは同じ行や列にあってもよい。各試行で、実際に値の減ったセルに加えて、補助的な乱数で選んだセルにも印を付ける。
+こうすると、どの時刻でも各セルに印が付く確率を同じにでき、しかも初期表の影響を検出するために必要な含意が保たれる。
+
+式\eqref{fine}を示す。選んだ $m=m_k$ 個のセルについて、値が減ったときは必ず印を付ける。
+過去を条件としたセル $e$ の減少確率を $a_e\le q$ とする。値が減らなかった場合は、新たな独立の乱数で確率 $(q-a_e)/(1-a_e)$ で印を付ける。
+$t$ 試行後の各セルの印の総数 $M_e$ は $\mathrm{Bin}(t,q)$ に従う。
+単位交換では一度に1単位しか減らせないから、$M_e<k$ ならそのセルは依然として正である。
+
+より詳しく、$\mathcal F_{j-1}$ を補助乱数も含めた第 $j-1$ 試行までの全履歴とする。
+$I_{ej}$ を印の指示変数とすると
+\[
+ \Pr(I_{ej}=1\mid\mathcal F_{j-1})
+ =a_e+(1-a_e)\frac{q-a_e}{1-a_e}=q.
+\]
+となる。これは現在のセルが空の場合にも成り立つ。条件付き期待値を反復すれば、一つのセルについては試行間の独立性が従う。
+例えばその確率母関数は $\E z^{M_e}=(1-q+qz)^t$ である。異なるセル間で独立とは限らない。
+増加は残存に有利にしか働かないので、どの経路でも $X_t(e)\ge x_e-M_e$ となる。
+
+指定した二つのセルを同時に減らす有向交換は高々一つある。追加の印を付ける確率は各々高々 $q$ なので、両方に印が付く条件付き確率は $B_0=1/F+3q^2$ 以下である。
+ここで $q=O(1/N)$、$B_0/q=O(1/N)$ である。
+
+実際、$e,f$ が同時に減少する条件付き確率を $d$、$i=e,f$ に対し $r_i=(q-a_i)/(1-a_i)$ と書く。
+同じ行か列にあれば $d=0$ である。それ以外では両セルを含む矩形に一つの符号を指定した場合のみ同時に減少する。
+両方に印が付く確率は $0\le r_i\le q$ を使うと
+\[
+ d+(a_e-d)r_f+(a_f-d)r_e+
+          (1-a_e-a_f+d)r_er_f
+ \le 1/F+3q^2 .
+\]
+となる。全履歴を条件にした上界なので、印の付き方を指定した各経路に沿って確率の上界を掛け合わせられる。
+
+\clearpage
+\subsection{二つのセルで印が少ない確率の相対評価}
+二つのセルのいずれにも印が $k$ 個たまらない確率は非常に小さくなり得る。
+同時に印が付く事象をすべて加法誤差にすると、セル対全体で和を取ったときに誤差が大きくなりすぎる。
+
+$v=tq\to\infty$、$v=O(\log N)$ とし、$u_0=\Pr(\mathrm{Bin}(t,q)<k)$ とおく。
+二つのセルについて、どちらにも印が付かない場合、指定した一方のみに付く場合、両方に付く場合の条件付き確率は、それぞれ $1-2q+B_0,q,B_0$ 以下である。
+
+最終的な印の個数が $i,j<k$ で、同時に印が付いた回数が $b$ だとする。
+印の付き方の各履歴に沿って上界を掛け合わせ、それらを足すと、確率は次の量で抑えられる。
+\[
+ \frac{(t)_{i+j-b}}{(i-b)!(j-b)!b!}
+ q^{i+j-2b} B_0^b(1-2q+B_0)^{t-i-j+b},
+\]
+ここで $(t)_a$ は下降階乗である。二つの印の個数がともに $k$ 未満となる確率が高々 $(1+O_D(v/N))u_0^2$ であることを示す。
+
+一つ目だけに印が付くのは $i-b$ 回、二つ目だけに付くのは $j-b$ 回、どちらにも付かないのは $t-i-j+b$ 回である。
+遷移確率が過去に依存しても、履歴の数は上式の多項係数で与えられる。
+
+上の確率の上界を $A_b$ と書き、$p_i=\Pr(\mathrm{Bin}(t,q)=i)$ とおく。直接割り算すると
+\[
+ \frac{A_0}{p_i p_j}
+ =\frac{(t)_{i+j}}{(t)_i(t)_j}
+ \left(\frac{1-2q+B_0}{(1-q)^2}\right)^t
+ \left(\frac{1-q}{1-2q+B_0}\right)^{i+j}.
+\]
+を得る。第1因子は1以下である。中央の因子は $\exp(Ct(B_0+q^2))$ 以下であり、最後の因子は $1+O_D(q)$ 以下である。
+$b\ge1$ の場合、正確な比は
+\[
+ \frac{A_b}{A_0}=
+ \frac{(i)_b(j)_b}{b!(t-i-j+b)_b}
+ \left(\frac{B_0(1-2q+B_0)}{q^2}\right)^b .
+\]
+となる。$B_0/q=1/N+3q\le4/N$ かつ $tq=v$ だから、有限個の項を足すことによる相対誤差は $O_D(1/(Nv))$ である。
+また $t(B_0+q^2)=O(v/N)$ なので所望の上界を得る。これらの評価は初期表と選んだセル対について一様である。
+
+\clearpage
+\subsection{二つの分布の識別と証明の完結}
+選んだセルのうち、印が $k$ 個未満のセル数を $Z$、現在の値が正のセル数を $Y$ とする。
+$Z\le Y$ であり、$\mu=\E Z=m u_0$ である。前節の評価をセル対について足すと
+$\Var Z\le\mu+O_D(v/N)\mu^2$ となる。固定した $a>0$ に対して
+\[
+ t=\lfloor L(\log m+(k-1)\log\log m-a)\rfloor .
+\]
+とおく。各固定した $i<k$ について、確率質量関数は
+\[
+ \binom ti q^i(1-q)^{t-i}
+ =\frac{v^i}{i!}\,\frac{(t)_i}{t^i}\,
+   \exp\big(-v+O_D(tq^2+q)\big).
+\]
+を満たす。ここで $v\sim\log m$、$v\to\infty$ である。
+和の主要項は $i=k-1$ の項であり、$k=1$ のときはこの一項のみである。
+$tq^2=o(1)$ より二項分布の下側確率は $e^{-v}v^{k-1}/(k-1)!$ と漸近的に等しく、
+$\mu\to e^a/(k-1)!$ となる。この極限を与える相殺は次式で確認できる。
+\[
+ m e^{-v}v^{k-1}=e^{a+O(q)}
+                    \left(\frac{v}{\log m}\right)^{k-1}.
+\]
+
+最終的な表から観測できるのは $Y$ である。補助的な印は、その上側確率の下界を求めるためにのみ用いる。
+チェビシェフの不等式より $\Pr_x(Y\ge\mu/2)\ge1-4/\mu-o(1)$ となる。
+定常状態では $\pi Y\le Cm/N\le C$ だから、同じ事象の確率は高々 $2C/\mu$ である。
+したがって事象 $\{Y\ge\mu/2\}$ により
+\[
+ \liminf_{N\to\infty}d_x(t)
+ \ge 1-(4+2C)(k-1)!\,e^{-a}.
+\]
+を得る。右辺が $\epsilon$ を超えるよう $a$ を大きくとれば、$k\le D$ について一様に式\eqref{fine}の下界が従う。
+初期の重複度が対数補正に影響するのは、初めてゼロになるまでに何回もの減少が必要だからである。
+
+$k=1$ で固定精度の下界を得る。$\epsilon\le1/4$ では、$\max(a,b)\ge(a+b)/2$ と
+$\log(1/(2\epsilon))\ge\frac12\log(1/\epsilon)$ を使って、これを固有関数による下界と合わせる。
+$1/4<\epsilon\le1/2$ では単調性を使う。
+
+最後に、正の周辺和が有界であることから $R=\Theta_D(N^4)$ となる。
+遅延付き矩形選択では $L=4R/N$ は $N^3$ のオーダーであり、補正付きペア選択では $L=N$ である。
+以上で両定理の証明を終える。\hfill$\square$
+\clearpage
+
+\normalsize
+\begin{thebibliography}{9}
+\bibitem{dg} P. Diaconis and A. Gangolli.
+\href{https://purl.stanford.edu/ns813ny4921}{Rectangular Arrays with Fixed Margins}.
+Stanford Technical Report 452, 1994.
+\bibitem{ds} P. Diaconis and B. Sturmfels.
+\href{https://doi.org/10.1214/aos/1030563990}{Algebraic algorithms for sampling from conditional distributions}.
+Annals of Statistics 26 (1998), 363--397.
+\bibitem{dittmer} S. J. Dittmer.
+\href{https://www.math.ucla.edu/~pak/papers/Dittmer-thesis.pdf}{Counting Linear Extensions and Contingency Tables}.
+Ph.D. dissertation, UCLA, 2019.
+\bibitem{simper} M. Simper.
+\href{https://arxiv.org/abs/2208.10700}{Random transpositions on contingency tables}.
+arXiv:2208.10700.
+\bibitem{chen} R. Chen. \href{https://hexagonmath.org/2612.01746v1}{Margin-independent mixing of the rectangle heat bath for contingency tables}. Hexagon 2612.01746v1, 2026.
+\bibitem{agw} A. Arman, P. Gao and N. Wormald.
+\href{https://arxiv.org/abs/2104.09413}{Linear-time uniform generation of random sparse contingency tables with specified marginals}.
+arXiv:2104.09413.
+\end{thebibliography}
+\end{document}
