@@ -91,6 +91,10 @@ $D$ を固定する。$N\to\infty$ のとき、上記の周辺和全体にわた
 さらに、固定した任意の $0<\epsilon<1$ と任意の初期表 $x$ に対し、
 $t_x(\epsilon)\ge (4R/N)(\log N-O_{D,\epsilon}(1))$ である。
 \end{theorem}
+\noindent{\small
+\href{https://github.com/satoof2/sharp-mixing-diaconis-gangolli/blob/523b53058daf31f414125b65971cf461d87b329b/DG/Main.lean\#L178}{定理\ref*{main}の Lean 4 形式証明 (\texttt{DG.main})}
+\quad\textbar\quad
+\href{https://github.com/satoof2/sharp-mixing-diaconis-gangolli}{GitHub リポジトリ}\par}
 
 混合時間は、初期表の違いが分布にどれほど長く残るかを測る。緩和時間は、固有値から見た最も遅い減衰の時間尺度である。
 精度を固定すると両者には $\log N$ のオーダーの差がある。許容誤差をさらに $1/N$ 倍にしても、混合時間のオーダーは $N^3\log N$ のままである。
