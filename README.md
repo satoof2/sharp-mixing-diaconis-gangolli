@@ -70,8 +70,6 @@ lake env lean DG/Audit.lean
 sh scripts/audit.sh
 ```
 
-`docs/lean-history/` contains the development notes and the earlier build scripts. Those scripts expect the old directory layout and do not run from this repository.
-
 ### Lean 版（日本語）
 
 Lean 4 による形式化は `DG.lean` と `DG/` にあります。Lean 4.19.0 と mathlib `v4.19.0`（rev `c44e0c8ee63ca166450922a373c7409c5d26b00b`）を、推移依存を含めて `lake-manifest.json` で固定しています。リポジトリルートで `lake exe cache get` を実行してから `lake build` を実行してください。統合検査は `sh scripts/audit.sh` で実行できます。
