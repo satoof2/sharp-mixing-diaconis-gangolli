@@ -1,0 +1,14 @@
+# Lake build outputs and fetched dependencies
+/.lake/
+
+# TeX intermediate files (the PDFs are tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# OS / editor
+.DS_Store
